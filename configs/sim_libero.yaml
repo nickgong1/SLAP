@@ -1,0 +1,64 @@
+# @package _global_
+# LIBERO / LIBERO-Plus evaluation. Select the trained model with `task=<training task>`.
+
+defaults:
+  - train
+  - override /task: slap_libero
+  - _self_
+
+ckpt: null
+gpu_id: 0
+
+# Inference-time model settings: weights come from `ckpt`, prompts are encoded online,
+# and the frozen semantic encoder / decoder are not needed.
+model:
+  load_text_encoder: true
+  skip_pretrained_load: true
+  action_expert_init_path: null
+  checkpoint_mixed_attn: false
+  semantic_supervision: false
+
+EVALUATION:
+  task_suite_name: libero_spatial
+  task_id: 0
+  num_trials: 50
+  output_dir: ./evaluate_results/libero/${hydra:runtime.choices.task}/${now:%Y%m%d_%H%M%S}
+
+  # Runtime behavior
+  num_steps_wait: 30
+  replan_steps: 10
+  binarize_gripper: true
+  use_action_ensembler: false
+
+  # Action inference
+  action_horizon: null
+  num_inference_steps: ${eval_num_inference_steps}
+  sigma_shift: null
+  rand_device: cpu
+  tiled: false
+
+  # Optional external inputs
+  dataset_stats_path: null
+  device: cuda
+
+MULTIRUN:
+  create_only: false
+  task_file: null
+  task_suite_names:
+    - libero_10
+    - libero_goal
+    - libero_spatial
+    - libero_object
+  num_gpus: 8
+
+WORKER:
+  gpu_id: 0
+  queue_file: null
+  done_file: null
+
+hydra:
+  job:
+    chdir: false
+  run:
+    dir: .
+  output_subdir: null

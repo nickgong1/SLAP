@@ -1,0 +1,17 @@
+# @package _global_
+# Ablation: conventional world-action model, i.e. latent video flow matching instead of semantic
+# latents, full-depth readout (K=29), full-range video timesteps, joint video+action denoising.
+defaults:
+  - slap_libero
+  - _self_
+
+model:
+  readout_layer: 29
+  video_timestep_min: null
+  semantic_supervision: false
+  loss:
+    lambda_rep: 0.0
+    lambda_video: 1.0
+
+batch_size: 12
+save_every: 1000

@@ -1,0 +1,12 @@
+# @package _global_
+# SLAP on UR5e real-robot data (base + wrist camera).
+defaults:
+  - override /data: ur5e_2cam
+  - override /model: slap
+  - _self_
+
+batch_size: 16
+num_workers: 2
+num_epochs: 30
+save_every: 500
+eval_every: 500

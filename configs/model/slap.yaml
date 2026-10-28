@@ -1,0 +1,80 @@
+# SLAP: Semantic Latent Action Prediction on Wan2.2-TI2V-5B.
+_target_: slap.runtime.create_slap
+model_id: Wan-AI/Wan2.2-TI2V-5B
+tokenizer_model_id: Wan-AI/Wan2.1-T2V-1.3B
+tokenizer_max_len: 128
+load_text_encoder: false  # training reads precomputed T5 embeddings (scripts/precompute_text_embeds.py)
+redirect_common_files: true
+proprio_dim: ${data.train.processor.proprio_output_dim}
+# Action expert warm start (variance-preserving interpolation of the video DiT, scripts/init_action_expert.py).
+action_expert_init_path: checkpoints/action_expert_init_1024.pt
+skip_pretrained_load: false
+checkpoint_mixed_attn: true
+
+# Intermediate readout layer K: actions and semantic latents are read out here.
+# Both experts keep layers [0, K]; deeper layers of the pretrained backbone are discarded.
+readout_layer: 15
+# How cameras are composited into one frame by the dataset: single | dual | robotwin.
+camera_layout: dual
+num_video_frames: 9
+# Future video tokens are trained (and inferred) at t >= video_timestep_min, i.e. nearly pure noise.
+video_timestep_min: 0.999
+
+loss:
+  lambda_rep: 1.0     # semantic latent prediction (L_REP)
+  lambda_action: 1.0  # action flow matching (L_Action)
+  lambda_video: 0.0   # latent video flow matching; only > 0 for the video-prediction ablation
+
+semantic_supervision: true
+semantic_encoder:
+  name: dinov3  # dinov3 | siglip2 | vjepa2
+  model_name: facebook/dinov3-vitl16-pretrain-lvd1689m
+  input_resolution: 224
+  decoder_hidden_dim: 1024
+  skip_first_frame: false  # exclude the clean conditioning frame from L_REP
+
+# null -> joint video+action denoising iff lambda_video > 0, otherwise cached action-only inference.
+joint_video_denoising: null
+
+# `num_layers` is the depth of the pretrained backbone (needed to load its weights).
+video_expert_config:
+  has_image_input: false
+  patch_size: [1, 2, 2]
+  in_dim: 48
+  hidden_dim: 3072
+  ffn_dim: 14336
+  freq_dim: 256
+  text_dim: 4096
+  out_dim: 48
+  num_heads: 24
+  attn_head_dim: 128
+  num_layers: 30
+  eps: 1.0e-06
+  seperated_timestep: true
+  require_clip_embedding: false
+  require_vae_embedding: false
+  fuse_vae_embedding_in_latents: true
+  video_attention_mask_mode: first_frame_causal
+  use_gradient_checkpointing: ${model.checkpoint_mixed_attn}
+
+action_expert_config:
+  action_dim: ${data.train.processor.action_output_dim}
+  hidden_dim: 1024
+  ffn_dim: 4096
+  num_heads: 24
+  attn_head_dim: 128
+  num_layers: 30
+  text_dim: 4096
+  freq_dim: 256
+  eps: 1.0e-06
+  use_gradient_checkpointing: ${model.checkpoint_mixed_attn}
+
+video_scheduler:
+  train_shift: 5.0
+  infer_shift: 5.0
+  num_train_timesteps: 1000
+
+action_scheduler:
+  train_shift: 5.0
+  infer_shift: 5.0
+  num_train_timesteps: 1000

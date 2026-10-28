@@ -1,0 +1,13 @@
+# @package _global_
+# Ablation: action flow matching only (no semantic latent prediction), same noisy-video setup.
+defaults:
+  - slap_libero
+  - _self_
+
+model:
+  semantic_supervision: false
+  loss:
+    lambda_rep: 0.0
+
+batch_size: 12
+save_every: 1000

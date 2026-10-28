@@ -1,0 +1,12 @@
+# @package _global_
+# SLAP on LIBERO: DINOv3 semantic latents, readout layer K=15, dual-view (agent | wrist).
+defaults:
+  - override /data: libero_2cam
+  - override /model: slap
+  - _self_
+
+batch_size: 16
+num_workers: 8
+num_epochs: 10
+save_every: 2000
+eval_every: 200

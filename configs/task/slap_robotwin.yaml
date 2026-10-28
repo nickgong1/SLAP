@@ -1,0 +1,15 @@
+# @package _global_
+# SLAP on RoboTwin 2.0 (3 cameras, 384x320 composite; one semantic decoder per camera).
+defaults:
+  - override /data: robotwin_3cam
+  - override /model: slap
+  - _self_
+
+model:
+  camera_layout: robotwin
+
+batch_size: 20
+num_workers: 10
+num_epochs: 5
+save_every: 2000
+eval_every: 500

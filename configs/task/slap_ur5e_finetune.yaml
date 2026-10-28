@@ -1,0 +1,8 @@
+# @package _global_
+# Fine-tune a LIBERO-trained SLAP model on UR5e data. Pass the LIBERO weights via `resume=<step_xxx.pt>`.
+defaults:
+  - slap_ur5e
+  - _self_
+
+num_epochs: 50
+eval_every: 200

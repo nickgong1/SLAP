@@ -1,0 +1,16 @@
+# @package _global_
+# Semantic-encoder ablation: V-JEPA2 targets (video encoder; the clean first frame is not supervised).
+defaults:
+  - slap_libero
+  - _self_
+
+model:
+  semantic_encoder:
+    name: vjepa2
+    model_name: facebook/vjepa2-vitl-fpc64-256
+    input_resolution: 256
+    skip_first_frame: true
+
+num_workers: 4
+num_epochs: 15
+save_every: 1000

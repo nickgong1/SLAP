@@ -1,0 +1,13 @@
+# @package _global_
+# Demonstration scaling: only the first 10 demonstrations of every LIBERO task.
+defaults:
+  - slap_libero
+  - _self_
+
+data:
+  train:
+    max_episodes_per_task: 10
+
+batch_size: 12
+save_every: 1000
+eval_every: 500

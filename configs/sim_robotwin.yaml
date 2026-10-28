@@ -1,0 +1,52 @@
+# @package _global_
+# RoboTwin 2.0 evaluation. Select the trained model with `task=<training task>`.
+
+defaults:
+  - train
+  - override /task: slap_robotwin
+  - _self_
+
+ckpt: null
+gpu_id: 0
+resume: false
+
+model:
+  load_text_encoder: true
+  skip_pretrained_load: true
+  action_expert_init_path: null
+  checkpoint_mixed_attn: false
+  semantic_supervision: false
+
+EVALUATION:
+  robotwin_root: ${oc.env:ROBOTWIN_ROOT,third_party/RoboTwin}
+  policy_name: slap_policy
+  task_name: null
+  task_config: demo_randomized
+  instruction_type: unseen
+  eval_num_episodes: 100
+  output_dir: ./evaluate_results/robotwin/${hydra:runtime.choices.task}/${now:%Y%m%d_%H%M%S}
+
+  # Action inference
+  action_horizon: null
+  replan_steps: 24
+  num_inference_steps: ${eval_num_inference_steps}
+  sigma_shift: null
+  rand_device: cpu
+  tiled: false
+  timing_enabled: false
+  skip_get_obs_within_replan: true
+
+  # Runtime inputs
+  dataset_stats_path: null
+  device: cuda
+
+MULTIRUN:
+  num_gpus: 8
+  max_tasks_per_gpu: 2
+
+hydra:
+  job:
+    chdir: false
+  run:
+    dir: .
+  output_subdir: null

@@ -1,0 +1,11 @@
+__pycache__/
+*.egg-info/
+runs/
+evaluate_results/
+outputs/
+wandb/
+checkpoints/
+data/
+third_party/RoboTwin/assets/
+third_party/RoboTwin/policy/slap_policy
+third_party/LIBERO-plus/

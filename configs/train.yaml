@@ -1,0 +1,46 @@
+# @package _global_
+
+defaults:
+  - _self_
+  - data: null
+  - model: null
+  - task: null
+
+output_dir: ${oc.env:SLAP_OUTPUT_ROOT,./runs}/train/${now:%Y-%m-%d}_${now:%H-%M-%S}
+
+# dataloading
+batch_size: 16
+num_workers: 8
+
+# optimization (AdamW, betas 0.9/0.95; 5% linear warmup)
+lr_scheduler_type: cosine
+learning_rate: 1.0e-4
+weight_decay: 1.0e-2
+num_epochs: 10
+max_steps: null
+gradient_accumulation_steps: 1
+max_grad_norm: 1.0
+mixed_precision: bf16  # one of: [no, fp16, bf16]
+seed: 42
+resume: null  # a `checkpoints/state/step_*` dir (full state) or a weights `.pt` file (weights only)
+
+# logging / evaluation
+log_every: 10
+save_every: 2000
+eval_every: 200
+eval_num_inference_steps: 10
+
+wandb:
+  enabled: false
+  workspace: ${oc.env:WANDB_ENTITY,null}
+  project: slap
+  name: train
+  group: null
+  mode: online
+
+hydra:
+  job:
+    chdir: false
+  run:
+    dir: ${output_dir}  # Hydra writes train.log here
+  output_subdir: null

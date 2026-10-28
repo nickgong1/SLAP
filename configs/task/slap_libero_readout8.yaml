@@ -1,0 +1,11 @@
+# @package _global_
+# Readout-layer ablation: K=8.
+defaults:
+  - slap_libero
+  - _self_
+
+model:
+  readout_layer: 8
+
+batch_size: 12
+save_every: 1000

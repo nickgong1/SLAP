@@ -1,0 +1,14 @@
+# @package _global_
+# Semantic-encoder ablation: SigLIP2 targets.
+defaults:
+  - slap_libero
+  - _self_
+
+model:
+  semantic_encoder:
+    name: siglip2
+    model_name: google/siglip2-large-patch16-256
+    input_resolution: 256
+
+num_workers: 4
+num_epochs: 15
